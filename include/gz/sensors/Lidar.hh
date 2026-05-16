@@ -168,6 +168,29 @@ namespace gz
       /// \return Resolution of the angle
       public: double VerticalAngleResolution() const;
 
+////////// 2025.08.17 by Noh begin
+//      /// \brief Get the noise values for the azimuth.
+//      /// \return Noise values for the azimuth.
+//      public: const Noise &AzimuthNoise() const;
+
+//      /// \biref Set the noise values for the azimuth.
+//      /// \param[in] _noise Noise values for the azimuth.
+//      public: void SetAzimuthNoise(const Noise &_noise);
+
+      /// \biref Flag for the azimuth noise.
+      /// \param[out] Flag for the azimuth noise.
+      public: bool HasAzimuthNoise() const;
+
+      /// \brief Get the anchor positions
+      /// \return The anchor positions
+      public: const std::vector<gz::math::Vector3d> &Anchors() const;
+
+      //////////////////////////////////////////////////
+      /// \brief Set the anchor positions
+      /// \param[in] _anchors The anchor positions
+      public: void SetAnchors(const std::vector<gz::math::Vector3d> &_anchors);
+////////// end
+
       /// \brief Get detected range for a ray.
       ///         Warning: If you are accessing all the ray data in a loop
       ///         it's possible that the Ray will update in the middle of
@@ -273,6 +296,11 @@ namespace gz
           std::function<void(const float *_scan, unsigned int _width,
                   unsigned int _heighti, unsigned int _channels,
                   const std::string &/*_format*/)> _subscriber);
+
+////////// 2025.07.22 by Noh begin
+      /// \brief Get number of channels per range measurement (e.g., range, intensity, etc.)
+      protected: unsigned int ChannelCount() const;
+////////// end
 
       GZ_UTILS_WARN_IGNORE__DLL_INTERFACE_MISSING
       /// \brief Data pointer for private data

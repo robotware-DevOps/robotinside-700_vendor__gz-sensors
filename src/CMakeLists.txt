@@ -134,6 +134,22 @@ target_link_libraries(${gpu_lidar_target}
     ${lidar_target}
 )
 
+########## 2025.08.11. by Noh begin
+set(multianchor_sources MultiAnchorSensor.cc)
+gz_add_component(multianchor
+  DEPENDS_ON_COMPONENTS lidar
+  SOURCES ${multianchor_sources}
+  GET_TARGET_NAME multianchor_target
+)
+target_compile_definitions(${multianchor_target} PUBLIC MultiAnchorSensor_EXPORTS)
+target_link_libraries(${multianchor_target}
+  PRIVATE
+    gz-msgs${GZ_MSGS_VER}::gz-msgs${GZ_MSGS_VER}
+    gz-transport${GZ_TRANSPORT_VER}::gz-transport${GZ_TRANSPORT_VER}
+    ${lidar_target}
+)
+########## end
+
 set(logical_camera_sources LogicalCameraSensor.cc)
 gz_add_component(logical_camera SOURCES ${logical_camera_sources} GET_TARGET_NAME logical_camera_target)
 target_compile_definitions(${logical_camera_target} PUBLIC LogicalCameraSensor_EXPORTS)

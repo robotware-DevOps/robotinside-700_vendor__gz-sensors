@@ -165,6 +165,12 @@ namespace gz
       /// \sa Lidar
       LIDAR_NOISE = 14,
 
+////////// 2025.08.17. by Noh begin
+      /// \brief Azimuth noise streams for the multianchor sensor
+      /// \sa MultiAnchor
+      AZIMUTH_NOISE = 27,
+////////// end
+
       /// \brief Force body-frame X axis noise in N
       /// \sa ForceTorqueSensor
       FORCE_X_NOISE_N = 15,

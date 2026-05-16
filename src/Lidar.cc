@@ -109,7 +109,11 @@ bool Lidar::Load(const sdf::Sensor &_sdf)
 
   // Check if this is the right type
   if (_sdf.Type() != sdf::SensorType::LIDAR &&
-      _sdf.Type() != sdf::SensorType::GPU_LIDAR)
+////////// 2025.08.18. by Noh begin
+//      _sdf.Type() != sdf::SensorType::GPU_LIDAR)
+      _sdf.Type() != sdf::SensorType::GPU_LIDAR &&
+      _sdf.Type() != sdf::SensorType::MULTIANCHOR)
+////////// end
   {
     gzerr << "Attempting to a load a Lidar sensor, but received "
       << "a " << _sdf.TypeStr() << std::endl;
@@ -164,9 +168,18 @@ bool Lidar::Load(const sdf::Sensor &_sdf)
       this->VerticalRangeCount());
 
   // Handle noise model settings.
-  const std::map<SensorNoiseType, sdf::Noise> noises = {
+////////// 2025.08.17. by Noh begin
+//  const std::map<SensorNoiseType, sdf::Noise> noises = {
+  std::map<SensorNoiseType, sdf::Noise> noises = {
+////////// end
     {LIDAR_NOISE, this->dataPtr->sdfLidar.LidarNoise()},
   };
+////////// 2025.08.17. by Noh begin
+  if (this->dataPtr->sdfLidar.HasAzimuthNoise())
+  {
+    noises.emplace(AZIMUTH_NOISE, this->dataPtr->sdfLidar.AzimuthNoise());
+  }
+////////// end
 
   for (const auto & [noiseType, noiseSdf] : noises)
   {
@@ -176,11 +189,26 @@ bool Lidar::Load(const sdf::Sensor &_sdf)
       if (!math::equal(noiseSdf.Mean(), 0.0) ||
           !math::equal(noiseSdf.StdDev(), 0.0) ||
           !math::equal(noiseSdf.BiasMean(), 0.0) ||
+////////// 2025.08.17. by Noh begin
+        !math::equal(noiseSdf.BiasStdDev(), 0.0) ||   // omission supplement by Noh
+////////// end
           !math::equal(noiseSdf.DynamicBiasStdDev(), 0.0) ||
           !math::equal(noiseSdf.DynamicBiasCorrelationTime(), 0.0))
       {
-        this->dataPtr->noises[noiseType] =
-          NoiseFactory::NewNoiseModel(noiseSdf);
+////////// 2025.08.17. by Noh begin
+//        this->dataPtr->noises[noiseType] = NoiseFactory::NewNoiseModel(noiseSdf);
+        auto model = NoiseFactory::NewNoiseModel(noiseSdf);
+        if (!model) continue;
+
+        if (noiseType == LIDAR_NOISE)
+        {
+          this->dataPtr->noises[noiseType] = std::move(model);
+        }
+        else if (noiseType == AZIMUTH_NOISE)
+        {
+          this->dataPtr->noises[noiseType] = std::move(model);
+        }
+////////// end
       }
     }
     else if (noiseSdf.Type() != sdf::NoiseType::NONE)
@@ -233,6 +261,14 @@ void Lidar::ApplyNoise()
         range = this->dataPtr->noises[LIDAR_NOISE]->Apply(range);
         this->laserBuffer[index * this->dataPtr->kChannelCount] =
             this->Clamp(range);
+////////// 2025.08.17. by Noh begin
+        if (this->dataPtr->sdfLidar.HasAzimuthNoise())
+        {
+          double azimuth = this->laserBuffer[index * this->dataPtr->kChannelCount + 1];
+          azimuth = this->dataPtr->noises[AZIMUTH_NOISE]->Apply(azimuth);
+          this->laserBuffer[index * this->dataPtr->kChannelCount + 1] = azimuth;
+        }
+////////// end
       }
     }
   }
@@ -433,6 +469,37 @@ void Lidar::SetVerticalAngleMax(const double _angle)
   this->dataPtr->sdfLidar.SetVerticalScanMaxAngle(_angle);
 }
 
+////////// 2025.08.17 by Noh begin
+//////////////////////////////////////////////////
+//const Noise &Lidar::AzimuthNoise() const
+//{
+//  return this->dataPtr->sdfLidar.AzimuthNoise();
+//}
+
+//////////////////////////////////////////////////
+//void Lidar::SetAzimuthNoise(const Noise &_noise)
+//{
+//  this->dataPtr->sdfLidar.SetAzimuthNoise(_noise);
+//}
+//
+bool Lidar::HasAzimuthNoise() const
+{
+  return this->dataPtr->sdfLidar.HasAzimuthNoise();
+}
+
+//////////////////////////////////////////////////
+const std::vector<gz::math::Vector3d> &Lidar::Anchors() const
+{
+  return this->dataPtr->sdfLidar.Anchors();
+}
+
+//////////////////////////////////////////////////
+void Lidar::SetAnchors(const std::vector<gz::math::Vector3d> &_anchors)
+{
+  this->dataPtr->sdfLidar.SetAnchors(_anchors);
+}
+////////// end
+
 //////////////////////////////////////////////////
 void Lidar::Ranges(std::vector<double> &_ranges) const
 {
@@ -524,3 +591,11 @@ double Lidar::Clamp(double _range) const
 
   return _range;
 }
+
+/////////// 2025.07.22 by Noh begin
+/// @return 
+unsigned int Lidar::ChannelCount() const
+{
+  return this->dataPtr->kChannelCount;
+}
+////////// end

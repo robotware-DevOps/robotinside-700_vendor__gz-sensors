@@ -129,13 +129,13 @@ namespace gz
       /// \return gz::common::Connection pointer
       public: virtual gz::common::ConnectionPtr ConnectNewLidarFrame(
           std::function<void(const float *_scan, unsigned int _width,
-                  unsigned int _heighti, unsigned int _channels,
+                  unsigned int _height, unsigned int _channels,      // _heighti -> _height : typo corrected by Noh
                   const std::string &/*_format*/)> _subscriber) override;
 
       /// \brief Connect function pointer to internal GpuRays callback
       /// \return gz::common::Connection pointer
       private: void OnNewLidarFrame(const float *_scan, unsigned int _width,
-                  unsigned int _heighti, unsigned int _channels,
+                  unsigned int _height, unsigned int _channels,      // _heighti -> _height : typo corrected by Noh
                   const std::string &_format);
 
       GZ_UTILS_WARN_IGNORE__DLL_INTERFACE_MISSING
